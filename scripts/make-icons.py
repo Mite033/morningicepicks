@@ -1,70 +1,44 @@
-"""Generate the PWA icon set (run: npm run icons). Requires Pillow."""
+"""Generate the PWA icon set from the brand mark (run: npm run icons). Requires Pillow.
+
+The mark: a green sun clearing the horizon of a sheet of ice, on midnight navy.
+"""
 import os
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw
 
 OUT = os.path.join(os.path.dirname(__file__), "..", "public", "icons")
 os.makedirs(OUT, exist_ok=True)
 
-NAVY_TOP = (11, 18, 32)
-NAVY_BOTTOM = (22, 44, 82)
-ICE = (176, 222, 255)
-WHITE = (245, 250, 255)
+NAVY = (8, 16, 30)
+GOAL = (46, 219, 122)
+ICE = (238, 243, 249)
+SS = 4  # supersample for smooth edges
 
 
-def gradient(size):
-    img = Image.new("RGB", (size, size), NAVY_TOP)
-    px = img.load()
-    for y in range(size):
-        t = y / (size - 1)
-        row = tuple(int(NAVY_TOP[i] + (NAVY_BOTTOM[i] - NAVY_TOP[i]) * t) for i in range(3))
-        for x in range(size):
-            px[x, y] = row
-    return img
+def mark(size, scale):
+    """`scale` = fraction of the canvas the mark spans (smaller for maskable safe zone)."""
+    S = size * SS
+    img = Image.new("RGB", (S, S), NAVY)
+    d = ImageDraw.Draw(img)
+    u = S * scale / 32.0  # mark drawn on a 32-unit grid, like the SVG
+    ox = oy = (S - 32 * u) / 2
+    P = lambda x, y: (ox + x * u, oy + y * u)
+    # sun: half disc above the horizon (centre 16,18 r 8)
+    x0, y0 = P(8, 10); x1, y1 = P(24, 26)
+    d.pieslice([x0, y0, x1, y1], 180, 360, fill=GOAL)
+    def line(xa, xb, y, w, alpha=1.0):
+        c = tuple(int(NAVY[i] + (ICE[i] - NAVY[i]) * alpha) for i in range(3))
+        (ax, ay), (bx, _) = P(xa, y), P(xb, y)
+        r = w * u / 2
+        d.rounded_rectangle([ax - r, ay - r, bx + r, ay + r], radius=r, fill=c)
+    line(5.5, 26.5, 18, 2)
+    line(9, 23, 22, 1.75, 0.7)
+    line(12.5, 19.5, 25.5, 1.75, 0.7)
+    return img.resize((size, size), Image.LANCZOS)
 
 
-def draw_mark(img, scale):
-    """Hockey puck over ice streaks; `scale` is the fraction of the canvas the mark may use."""
-    s = img.size[0]
-    d = ImageDraw.Draw(img, "RGBA")
-    cx, cy = s / 2, s * 0.46
-    w = s * scale
-    h = w * 0.42
-    # speed streaks
-    for i, off in enumerate((-0.16, 0.0, 0.16)):
-        y = cy + h * 0.95 + (i * s * 0.024)
-        d.rounded_rectangle([cx - w * 0.5, y, cx + w * (0.18 - i * 0.04), y + s * 0.018], radius=s * 0.009, fill=ICE + (150,))
-    # puck body (side) + top
-    d.ellipse([cx - w / 2, cy - h / 2 + h * 0.28, cx + w / 2, cy + h / 2 + h * 0.28], fill=(8, 12, 22, 255))
-    d.rectangle([cx - w / 2, cy - h * 0.0, cx + w / 2, cy + h * 0.28], fill=(8, 12, 22, 255))
-    d.ellipse([cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2], fill=(34, 48, 74, 255), outline=ICE + (255,), width=max(2, int(s * 0.008)))
-    d.ellipse([cx - w * 0.34, cy - h * 0.3, cx + w * 0.34, cy + h * 0.3], outline=ICE + (110,), width=max(1, int(s * 0.005)))
-    # time label
-    try:
-        font = ImageFont.load_default(size=int(s * 0.16))
-    except TypeError:
-        font = ImageFont.load_default()
-    text = "7:30"
-    box = d.textbbox((0, 0), text, font=font)
-    tw, th = box[2] - box[0], box[3] - box[1]
-    d.text((cx - tw / 2 - box[0], s * 0.84 - th / 2 - box[1]), text, font=font, fill=WHITE + (255,))
-
-
-def make(size, name, scale, rounded):
-    img = gradient(size)
-    draw_mark(img, scale)
-    if rounded:
-        mask = Image.new("L", (size, size), 0)
-        ImageDraw.Draw(mask).rounded_rectangle([0, 0, size - 1, size - 1], radius=int(size * 0.2), fill=255)
-        out = Image.new("RGBA", (size, size), (0, 0, 0, 0))
-        out.paste(img, (0, 0), mask)
-        out.save(os.path.join(OUT, name))
-    else:
-        img.save(os.path.join(OUT, name))
-
-
-make(192, "icon-192.png", 0.56, True)
-make(512, "icon-512.png", 0.56, True)
-make(512, "maskable-512.png", 0.42, False)  # full-bleed, mark kept inside the safe zone
-make(180, "apple-touch-icon.png", 0.54, False)  # iOS rounds corners itself
-make(32, "favicon-32.png", 0.6, True)
-print("Icons written to", os.path.abspath(OUT))
+mark(192, 0.86).save(os.path.join(OUT, "icon-192.png"))
+mark(512, 0.86).save(os.path.join(OUT, "icon-512.png"))
+mark(512, 0.62).save(os.path.join(OUT, "maskable-512.png"))
+mark(180, 0.80).save(os.path.join(OUT, "apple-touch-icon.png"))
+mark(32, 1.0).save(os.path.join(OUT, "favicon-32.png"))
+print("icons written to", os.path.abspath(OUT))

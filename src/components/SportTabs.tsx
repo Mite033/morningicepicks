@@ -7,7 +7,8 @@ import { useApp } from "./AppProvider";
 export const PANEL_ID = "sport-panel";
 export const tabId = (s: Sport) => `sport-tab-${s}`;
 
-export function SportTabs() {
+/** Sport switcher: a segmented control with today's game count under each league. */
+export function SportTabs({ className = "" }: { className?: string }) {
   const { sport, setSport, slate } = useApp();
   const refs = useRef<Record<string, HTMLButtonElement | null>>({});
 
@@ -25,7 +26,7 @@ export function SportTabs() {
   }
 
   return (
-    <div role="tablist" aria-label="Sport" onKeyDown={onKeyDown} className="grid grid-cols-4 gap-2">
+    <div role="tablist" aria-label="Sport" onKeyDown={onKeyDown} className={`segmented grid-cols-4 ${className}`}>
       {SPORTS.map((s) => {
         const selected = s === sport;
         const games = slate?.games.filter((g) => g.sport === s).length;
@@ -43,12 +44,14 @@ export function SportTabs() {
             tabIndex={selected ? 0 : -1}
             aria-label={games === undefined ? s : `${s}, ${games} ${games === 1 ? "game" : "games"}`}
             onClick={() => setSport(s)}
-            className={`flex min-h-tap flex-col items-center justify-center rounded-xl border-2 px-1 py-1.5 text-lg font-black leading-tight ${
-              selected ? "border-brand bg-brand text-brand-ink" : "border-line bg-surface text-ink"
-            }`}
+            className="segment flex-col gap-0 py-1.5"
           >
-            <span>{s}</span>
-            {games !== undefined && <span className="text-xs font-bold opacity-90">{games} {games === 1 ? "game" : "games"}</span>}
+            <span className="font-display text-lg leading-none">{s}</span>
+            {games !== undefined && (
+              <span className={`nums text-xs font-medium ${games === 0 ? "opacity-70" : ""}`}>
+                {games} {games === 1 ? "game" : "games"}
+              </span>
+            )}
           </button>
         );
       })}
