@@ -2,116 +2,285 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Color tokens (RGB triplets so Tailwind opacity utilities work).
-   All text/background pairs meet WCAG AA (most meet AAA). */
+/*
+  Morning Ice Picks design tokens (RGB triplets so Tailwind opacity modifiers work).
+  goal    = scoreboard green: confidence, wins, primary actions only
+  ice     = focus + information only
+  loss    = losses and destructive actions
+  caution = projected / pending / warnings
+  Every text pair below meets WCAG AA; body text meets AAA.
+*/
 :root {
-  --bg: 240 244 250;
+  --bg: 243 246 250;
   --surface: 255 255 255;
-  --surface-2: 230 236 245;
-  --ink: 8 18 33;
-  --muted: 58 70 90;
-  --line: 140 154 176;
-  --brand: 0 78 170;
-  --brand-ink: 255 255 255;
-  --good: 0 105 52;
-  --warn: 138 76 0;
-  --bad: 170 22 22;
+  --raised: 234 239 245;
+  --line: 213 221 232;
+  --ink: 11 22 40;
+  --muted: 82 96 118;
+  --goal: 8 122 62;
+  --goal-ink: 255 255 255;
+  --ice: 26 104 200;
+  --loss: 186 44 36;
+  --caution: 150 88 0;
+  --shadow: 15 30 60;
   color-scheme: light;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: 7 11 19;
-    --surface: 16 24 37;
-    --surface-2: 27 38 56;
-    --ink: 244 247 252;
-    --muted: 178 190 208;
-    --line: 78 94 118;
-    --brand: 128 184 255;
-    --brand-ink: 4 14 30;
-    --good: 96 218 144;
-    --warn: 255 192 96;
-    --bad: 255 134 134;
+    --bg: 8 16 30;
+    --surface: 15 26 44;
+    --raised: 24 38 61;
+    --line: 39 56 84;
+    --ink: 238 243 249;
+    --muted: 154 169 192;
+    --goal: 46 219 122;
+    --goal-ink: 4 24 13;
+    --ice: 140 203 255;
+    --loss: 255 118 106;
+    --caution: 246 186 72;
+    --shadow: 0 0 0;
     color-scheme: dark;
   }
 }
 
 :root[data-theme="dark"] {
-  --bg: 7 11 19;
-  --surface: 16 24 37;
-  --surface-2: 27 38 56;
-  --ink: 244 247 252;
-  --muted: 178 190 208;
-  --line: 78 94 118;
-  --brand: 128 184 255;
-  --brand-ink: 4 14 30;
-  --good: 96 218 144;
-  --warn: 255 192 96;
-  --bad: 255 134 134;
+  --bg: 8 16 30;
+  --surface: 15 26 44;
+  --raised: 24 38 61;
+  --line: 39 56 84;
+  --ink: 238 243 249;
+  --muted: 154 169 192;
+  --goal: 46 219 122;
+  --goal-ink: 4 24 13;
+  --ice: 140 203 255;
+  --loss: 255 118 106;
+  --caution: 246 186 72;
+  --shadow: 0 0 0;
   color-scheme: dark;
 }
 
 html {
-  font-size: 100%; /* user text scale is applied here (rem-based layout everywhere) */
+  font-size: 100%; /* the in-app text size setting scales this; everything is rem-based */
   -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
 }
 
 body {
-  @apply bg-bg text-ink antialiased;
-  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
+  @apply bg-bg font-sans text-base text-ink antialiased;
+  font-stretch: 100%;
+  font-feature-settings: "tnum" 0;
   overscroll-behavior-y: none;
+  padding-bottom: calc(5rem + env(safe-area-inset-bottom));
+}
+
+@media (min-width: 768px) {
+  body {
+    padding-bottom: 0;
+  }
 }
 
 :focus-visible {
-  outline: 3px solid rgb(var(--brand));
-  outline-offset: 3px;
+  outline: 3px solid rgb(var(--ice));
+  outline-offset: 2px;
   border-radius: 0.5rem;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  * {
+  *,
+  *::before,
+  *::after {
     animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
 }
 
-@layer components {
-  .card {
-    @apply rounded-2xl border-2 border-line bg-surface p-4;
+@layer utilities {
+  /* Archivo condensed: headlines, odds, scores. */
+  .font-display {
+    font-stretch: 72%;
+    font-weight: 800;
+    letter-spacing: -0.005em;
   }
+  .font-display-wide {
+    font-stretch: 86%;
+    font-weight: 750;
+  }
+  .nums {
+    font-variant-numeric: tabular-nums lining-nums;
+  }
+}
+
+@layer components {
+  /* Surfaces */
+  .panel {
+    @apply rounded-lg border border-line bg-surface;
+  }
+  .section-title {
+    @apply font-display text-xl text-ink;
+  }
+
+  /* Buttons */
   .btn {
-    @apply inline-flex min-h-tap min-w-tap select-none items-center justify-center gap-2 rounded-xl border-2 border-line bg-surface px-4 py-2 text-base font-semibold text-ink;
+    @apply inline-flex min-h-tap min-w-tap select-none items-center justify-center gap-2 rounded border border-line bg-surface px-4 text-sm font-semibold text-ink;
+    transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, transform 100ms ease;
+  }
+  .btn:hover {
+    @apply border-muted/60 bg-raised;
   }
   .btn:active {
     transform: scale(0.98);
   }
+  .btn:disabled {
+    @apply cursor-not-allowed opacity-60;
+  }
   .btn-primary {
-    @apply border-brand bg-brand text-brand-ink;
+    @apply border-goal bg-goal text-goal-ink;
   }
-  .btn[aria-pressed="true"],
-  .btn[aria-checked="true"] {
-    @apply border-brand bg-brand text-brand-ink;
+  .btn-primary:hover {
+    @apply border-goal bg-goal;
+    filter: brightness(1.06);
   }
+  .btn-quiet {
+    @apply border-transparent bg-transparent;
+  }
+  .btn-quiet:hover {
+    @apply border-transparent bg-raised;
+  }
+  .btn[aria-pressed="true"] {
+    @apply border-ink bg-ink text-bg;
+  }
+
+  /* Chips (status labels: always icon + text) */
   .chip {
-    @apply inline-flex items-center gap-1.5 rounded-full border-2 px-2.5 py-1 text-sm font-bold leading-tight;
+    @apply inline-flex items-center gap-1 whitespace-nowrap rounded-full border px-2 py-0.5 text-xs font-semibold leading-tight;
   }
-  .chip-good {
-    @apply border-good text-good;
+  .chip-goal {
+    @apply border-goal/50 bg-goal/10 text-goal;
   }
-  .chip-warn {
-    @apply border-warn text-warn;
+  .chip-caution {
+    @apply border-caution/50 bg-caution/10 text-caution;
   }
-  .chip-bad {
-    @apply border-bad text-bad;
+  .chip-loss {
+    @apply border-loss/50 bg-loss/10 text-loss;
   }
-  .chip-brand {
-    @apply border-brand text-brand;
+  .chip-ice {
+    @apply border-ice/50 bg-ice/10 text-ice;
   }
   .chip-muted {
-    @apply border-line text-muted;
+    @apply border-line bg-raised text-muted;
   }
-  .h-section {
-    @apply mb-2 mt-6 text-xl font-extrabold;
+
+  /* Inputs */
+  .field {
+    @apply min-h-tap w-full rounded border border-line bg-surface px-3 text-lg font-semibold text-ink;
   }
+  .field:focus {
+    @apply border-ice outline-none;
+    box-shadow: 0 0 0 3px rgb(var(--ice) / 0.25);
+  }
+
+  /*
+    The parlay ticket: a perforated tear line with notches cut into both edges,
+    separating the legs from the stub (combined odds + payout).
+  */
+  .ticket {
+    @apply relative rounded-xl border border-line bg-surface shadow-lift;
+  }
+  .ticket-tear {
+    @apply relative my-1 h-6;
+  }
+  .ticket-tear::before {
+    content: "";
+    position: absolute;
+    left: 1.25rem;
+    right: 1.25rem;
+    top: 50%;
+    border-top: 2px dashed rgb(var(--line));
+  }
+  .ticket-tear::after {
+    content: "";
+    position: absolute;
+    inset: 0 -1px;
+    background:
+      radial-gradient(circle at 0 50%, rgb(var(--bg)) 0.7rem, rgb(var(--line)) 0.7rem, rgb(var(--line)) calc(0.7rem + 1px), transparent calc(0.7rem + 1px)) left / 1.5rem 100% no-repeat,
+      radial-gradient(circle at 100% 50%, rgb(var(--bg)) 0.7rem, rgb(var(--line)) 0.7rem, rgb(var(--line)) calc(0.7rem + 1px), transparent calc(0.7rem + 1px)) right / 1.5rem 100% no-repeat;
+    pointer-events: none;
+  }
+
+  /* Loading skeleton */
+  .skeleton {
+    @apply rounded bg-raised;
+    background-image: linear-gradient(90deg, transparent, rgb(var(--surface) / 0.55), transparent);
+    background-size: 200% 100%;
+    animation: shimmer 1.4s ease-in-out infinite;
+  }
+
+  /* Segmented control (sport switcher, theme, text size) */
+  .segmented {
+    @apply grid gap-1 rounded-lg border border-line bg-raised p-1;
+  }
+  .segment {
+    @apply flex min-h-tap items-center justify-center gap-2 rounded px-2 text-sm font-semibold text-muted;
+    transition: background-color 150ms ease, color 150ms ease;
+  }
+  .segment:hover {
+    @apply text-ink;
+  }
+  .segment[aria-selected="true"],
+  .segment[aria-checked="true"] {
+    @apply bg-surface text-ink shadow-lift;
+  }
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 150% 0;
+  }
+  to {
+    background-position: -50% 0;
+  }
+}
+
+/* One orchestrated load moment: the slate settles in, nothing else animates on its own. */
+@keyframes settle {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.settle {
+  animation: settle 420ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes sheet-up {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: none;
+  }
+}
+.sheet-up {
+  animation: sheet-up 260ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes pop {
+  0% {
+    transform: scale(0.6);
+  }
+  60% {
+    transform: scale(1.12);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+.pop {
+  animation: pop 220ms ease-out both;
 }

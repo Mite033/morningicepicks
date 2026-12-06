@@ -4,7 +4,7 @@
  *   last cached copy (so the 7:30 AM slate is always available, even on a weak connection).
  * - Push: shows the daily alert and refreshes the cached slate in the background.
  */
-const VERSION = "v1";
+const VERSION = "v2";
 const STATIC_CACHE = `mip-static-${VERSION}`;
 const PAGE_CACHE = `mip-pages-${VERSION}`;
 const DATA_CACHE = `mip-data-${VERSION}`;

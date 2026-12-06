@@ -1,8 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
+import "@fontsource-variable/archivo/wdth.css";
 import "./globals.css";
 import { AppProvider } from "@/components/AppProvider";
-import { BottomNav } from "@/components/BottomNav";
+import { BottomNav, TopBar } from "@/components/BottomNav";
 import { RegisterSW } from "@/components/RegisterSW";
 
 export const metadata: Metadata = {
@@ -24,8 +25,8 @@ export const viewport: Viewport = {
   initialScale: 1,
   viewportFit: "cover",
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f0f4fa" },
-    { media: "(prefers-color-scheme: dark)", color: "#070b13" },
+    { media: "(prefers-color-scheme: light)", color: "#f3f6fa" },
+    { media: "(prefers-color-scheme: dark)", color: "#08101e" },
   ],
 };
 
@@ -41,13 +42,14 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body>
         <a
           href="#main"
-          className="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-50 focus:rounded-lg focus:bg-brand focus:px-4 focus:py-3 focus:font-bold focus:text-brand-ink"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded focus:bg-ink focus:px-4 focus:py-3 focus:font-semibold focus:text-bg"
         >
           Skip to content
         </a>
         <AppProvider>
           <RegisterSW />
-          <main id="main" className="mx-auto w-full max-w-2xl px-4 pb-6 pt-4">
+          <TopBar />
+          <main id="main" className="mx-auto w-full max-w-page px-4 pb-8 pt-3 md:px-6 md:pt-8">
             {children}
           </main>
           <BottomNav />
