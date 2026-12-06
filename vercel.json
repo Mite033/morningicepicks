@@ -1,0 +1,9 @@
+{
+  "crons": [
+    { "path": "/api/cron/prepare", "schedule": "30 11 * * *" },
+    { "path": "/api/cron/publish", "schedule": "30 12 * * *" },
+    { "path": "/api/cron/publish", "schedule": "30 13 * * *" },
+    { "path": "/api/cron/goalies", "schedule": "*/30 15-23 * * *" },
+    { "path": "/api/cron/grade", "schedule": "0 10 * * *" }
+  ]
+}

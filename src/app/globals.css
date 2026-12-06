@@ -1,0 +1,117 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Color tokens (RGB triplets so Tailwind opacity utilities work).
+   All text/background pairs meet WCAG AA (most meet AAA). */
+:root {
+  --bg: 240 244 250;
+  --surface: 255 255 255;
+  --surface-2: 230 236 245;
+  --ink: 8 18 33;
+  --muted: 58 70 90;
+  --line: 140 154 176;
+  --brand: 0 78 170;
+  --brand-ink: 255 255 255;
+  --good: 0 105 52;
+  --warn: 138 76 0;
+  --bad: 170 22 22;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: 7 11 19;
+    --surface: 16 24 37;
+    --surface-2: 27 38 56;
+    --ink: 244 247 252;
+    --muted: 178 190 208;
+    --line: 78 94 118;
+    --brand: 128 184 255;
+    --brand-ink: 4 14 30;
+    --good: 96 218 144;
+    --warn: 255 192 96;
+    --bad: 255 134 134;
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg: 7 11 19;
+  --surface: 16 24 37;
+  --surface-2: 27 38 56;
+  --ink: 244 247 252;
+  --muted: 178 190 208;
+  --line: 78 94 118;
+  --brand: 128 184 255;
+  --brand-ink: 4 14 30;
+  --good: 96 218 144;
+  --warn: 255 192 96;
+  --bad: 255 134 134;
+  color-scheme: dark;
+}
+
+html {
+  font-size: 100%; /* user text scale is applied here (rem-based layout everywhere) */
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  @apply bg-bg text-ink antialiased;
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
+  overscroll-behavior-y: none;
+}
+
+:focus-visible {
+  outline: 3px solid rgb(var(--brand));
+  outline-offset: 3px;
+  border-radius: 0.5rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@layer components {
+  .card {
+    @apply rounded-2xl border-2 border-line bg-surface p-4;
+  }
+  .btn {
+    @apply inline-flex min-h-tap min-w-tap select-none items-center justify-center gap-2 rounded-xl border-2 border-line bg-surface px-4 py-2 text-base font-semibold text-ink;
+  }
+  .btn:active {
+    transform: scale(0.98);
+  }
+  .btn-primary {
+    @apply border-brand bg-brand text-brand-ink;
+  }
+  .btn[aria-pressed="true"],
+  .btn[aria-checked="true"] {
+    @apply border-brand bg-brand text-brand-ink;
+  }
+  .chip {
+    @apply inline-flex items-center gap-1.5 rounded-full border-2 px-2.5 py-1 text-sm font-bold leading-tight;
+  }
+  .chip-good {
+    @apply border-good text-good;
+  }
+  .chip-warn {
+    @apply border-warn text-warn;
+  }
+  .chip-bad {
+    @apply border-bad text-bad;
+  }
+  .chip-brand {
+    @apply border-brand text-brand;
+  }
+  .chip-muted {
+    @apply border-line text-muted;
+  }
+  .h-section {
+    @apply mb-2 mt-6 text-xl font-extrabold;
+  }
+}
